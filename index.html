@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Production-grade Data Lakehouse V2 with Medallion Architecture (Bronze/Silver/Gold): Debezium CDC, Apache Iceberg, Trino, dbt, Flink, OpenLineage — all in 28 Docker services."
+    />
+    <meta
+      name="keywords"
+      content="data lakehouse, medallion architecture, Apache Iceberg, Debezium CDC, Trino, dbt, Apache Flink, OpenLineage, Marquez, Apache Spark, Kafka, Airflow, MinIO, MLflow, data engineering"
+    />
+    <meta name="author" content="Naomi Truong" />
+    <meta property="og:title" content="Data Lakehouse V2 — End-to-End Data Engineering Platform" />
+    <meta
+      property="og:description"
+      content="Medallion Architecture (Bronze/Silver/Gold) with CDC ingestion, open table format, SQL-as-code transformations, and full data lineage — 28 Docker services, one command."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://github.com/naomitruong/End-to-End-Data-Pipeline" />
+    <title>Data Lakehouse V2 — End-to-End Data Engineering Platform</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="packages/styles.css" />
+
+    <!-- Mermaid for diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>"
+    />
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <nav class="nav-container">
+        <div class="logo">
+          <span>Lakehouse V2</span>
+        </div>
+        <button
+          class="mobile-menu-toggle"
+          aria-label="Toggle menu"
+          aria-expanded="false"
+          aria-controls="primary-navigation"
+        >
+          <span class="mobile-menu-toggle__icon" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+        <ul class="nav-menu" id="primary-navigation">
+          <li><a href="#overview" class="nav-link"><span class="nav-link-text">Overview</span></a></li>
+          <li><a href="#architecture" class="nav-link"><span class="nav-link-text">Architecture</span></a></li>
+          <li><a href="#medallion" class="nav-link"><span class="nav-link-text">Medallion</span></a></li>
+          <li><a href="#technologies" class="nav-link"><span class="nav-link-text">Technologies</span></a></li>
+          <li><a href="#features" class="nav-link"><span class="nav-link-text">Features</span></a></li>
+          <li><a href="#getting-started" class="nav-link"><span class="nav-link-text">Get Started</span></a></li>
+          <li><a href="https://github.com/naomitruong/End-to-End-Data-Pipeline" class="cta-button">GitHub</a></li>
+        </ul>
+      </nav>
+      <!-- Scroll Progress Bar -->
+      <div class="scroll-progress"></div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-version-badge">V2 — Data Lakehouse</div>
+        <h1 class="hero-title">Medallion Architecture<br/>Data Lakehouse</h1>
+        <p class="hero-subtitle">
+          Production-grade Data Lakehouse with CDC ingestion via Debezium, Apache Iceberg as the open table format,
+          dbt SQL-as-code transformations across Bronze → Silver → Gold layers, Trino for federated queries,
+          and OpenLineage/Marquez for end-to-end data lineage — all in 28 Docker services.
+        </p>
+
+        <div class="hero-badges">
+          <div class="marquee-track">
+            <span class="badge badge-bronze">🥉 Bronze Layer</span>
+            <span class="badge badge-silver">🥈 Silver Layer</span>
+            <span class="badge badge-gold">🥇 Gold Layer</span>
+            <span class="badge">⚡ Debezium CDC</span>
+            <span class="badge">🏔️ Apache Iceberg</span>
+            <span class="badge">🔺 Trino MPP Engine</span>
+            <span class="badge">📦 dbt SQL-as-Code</span>
+            <span class="badge">🌊 Apache Flink</span>
+            <span class="badge">🗺️ OpenLineage + Marquez</span>
+            <span class="badge">🐳 28 Docker Services</span>
+            <span class="badge">⚡ Real-Time CDC Streaming</span>
+            <span class="badge">📊 MLflow + Spark</span>
+            <span class="badge">🌐 Multi-Cloud Deploy</span>
+            <span class="badge">🚀 Helm + Terraform</span>
+            <span class="badge">🔧 .NET 8 API</span>
+            <span class="badge">🌀 4 Airflow DAGs</span>
+            <span class="badge">📈 Grafana Dashboards</span>
+            <span class="badge">☸️ Kubernetes Ready</span>
+            <span class="badge">🔄 GitOps with Argo CD</span>
+            <span class="badge">🪣 MinIO Object Storage</span>
+            <!-- Duplicate for seamless loop -->
+            <span class="badge badge-bronze">🥉 Bronze Layer</span>
+            <span class="badge badge-silver">🥈 Silver Layer</span>
+            <span class="badge badge-gold">🥇 Gold Layer</span>
+            <span class="badge">⚡ Debezium CDC</span>
+            <span class="badge">🏔️ Apache Iceberg</span>
+            <span class="badge">🔺 Trino MPP Engine</span>
+            <span class="badge">📦 dbt SQL-as-Code</span>
+            <span class="badge">🌊 Apache Flink</span>
+            <span class="badge">🗺️ OpenLineage + Marquez</span>
+            <span class="badge">🐳 28 Docker Services</span>
+            <span class="badge">⚡ Real-Time CDC Streaming</span>
+            <span class="badge">📊 MLflow + Spark</span>
+            <span class="badge">🌐 Multi-Cloud Deploy</span>
+            <span class="badge">🚀 Helm + Terraform</span>
+            <span class="badge">🔧 .NET 8 API</span>
+            <span class="badge">🌀 4 Airflow DAGs</span>
+            <span class="badge">📈 Grafana Dashboards</span>
+            <span class="badge">☸️ Kubernetes Ready</span>
+            <span class="badge">🔄 GitOps with Argo CD</span>
+            <span class="badge">🪣 MinIO Object Storage</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#getting-started" class="btn-primary"> 🚀 Get Started </a>
+          <a href="https://github.com/naomitruong/End-to-End-Data-Pipeline" class="btn-secondary"> 📖 View on GitHub </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+      <div class="stats-container">
+        <div class="stat-item">
+          <div class="stat-number" data-count="28" data-suffix="">0</div>
+          <div class="stat-label">Docker Services</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="3" data-suffix="">0</div>
+          <div class="stat-label">Medallion Layers</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="35" data-suffix="+">0+</div>
+          <div class="stat-label">Technologies</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="7" data-suffix="">0</div>
+          <div class="stat-label">Deployment Targets</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overview Section -->
+    <section id="overview" class="section">
+      <h2 class="section-title">Overview</h2>
+      <p class="section-subtitle">
+        A production-grade Data Lakehouse upgraded from a batch ETL pipeline to a full Medallion Architecture with
+        CDC ingestion, open table format, SQL-as-code transformations, and complete data lineage.
+      </p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3 class="feature-title">CDC Ingestion (Debezium)</h3>
+          <p class="feature-description">
+            <strong>Debezium 2.5</strong> captures MySQL binlog events in real-time and streams them to Kafka topics
+            (<code>cdc.source_db.orders</code>, <code>cdc.source_db.customers</code>).<br /><br />
+            <strong>ExtractNewRecordState</strong> transform flattens the CDC envelope and preserves the
+            <code>__op</code> field (create/update/delete) for Bronze layer processing.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🏔️</div>
+          <h3 class="feature-title">Apache Iceberg on MinIO</h3>
+          <p class="feature-description">
+            <strong>Open table format</strong> with ACID transactions, time travel, schema evolution, and partition
+            evolution — all stored on MinIO (S3-compatible).<br /><br />
+            <strong>REST Catalog</strong> — lightweight, vendor-neutral. Swap for AWS Glue or Project Nessie without
+            changing Spark/Trino/Flink code.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📦</div>
+          <h3 class="feature-title">dbt SQL-as-Code</h3>
+          <p class="feature-description">
+            <strong>3 model layers:</strong> Bronze (views on Iceberg), Silver (incremental merge, dedup),
+            Gold (business logic JOINs).<br /><br />
+            <strong>Built-in tests:</strong> <code>unique</code>, <code>not_null</code>, <code>relationships</code>,
+            <code>expression_is_true</code> — all version-controlled alongside the SQL.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔺</div>
+          <h3 class="feature-title">Trino Federation Engine</h3>
+          <p class="feature-description">
+            <strong>MPP query engine</strong> for interactive, sub-second queries on Iceberg tables.<br /><br />
+            <strong>Federation:</strong> Query Iceberg (Bronze/Silver/Gold) + PostgreSQL in a single SQL statement.
+            Trino for queries, Spark for transforms — clear separation of concerns.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🌊</div>
+          <h3 class="feature-title">Apache Flink (Phase 3)</h3>
+          <p class="feature-description">
+            <strong>Stateful stream processing</strong> on <code>sensor_readings</code> Kafka topic.<br /><br />
+            <strong>Showcases:</strong> WatermarkStrategy (BoundedOutOfOrderness 30s), TumblingEventTimeWindows (1 min),
+            KeyBy device_id, Aggregate count/avg/max per window → Iceberg Bronze.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🗺️</div>
+          <h3 class="feature-title">OpenLineage / Marquez (Phase 2)</h3>
+          <p class="feature-description">
+            <strong>End-to-end lineage graph:</strong> every dbt model run emits OpenLineage events to Marquez.<br /><br />
+            <strong>Marquez UI</strong> at <code>:3000</code> shows the complete Bronze → Silver → Gold lineage DAG
+            with column-level impact analysis.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔧</div>
+          <h3 class="feature-title">.NET 8 REST API</h3>
+          <p class="feature-description">
+            <strong>16 Endpoints:</strong> Batch ingestion, streaming, dbt orchestration, ML, governance, CI/CD.<br /><br />
+            <strong>Enterprise:</strong> Serilog logging, Polly retry, Swagger docs, health probes (live/ready/full).<br /><br />
+            <strong>7 Controllers, 10 Services, 6 Health Checks</strong>
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3 class="feature-title">Monitoring & MLOps</h3>
+          <p class="feature-description">
+            <strong>Observability:</strong> Prometheus (scrapes Spark, Airflow, Kafka, Flink), Grafana dashboards.<br /><br />
+            <strong>MLOps:</strong> MLflow experiment tracking with PostgreSQL backend + MinIO artifacts.<br /><br />
+            <strong>Quality:</strong> dbt tests (Silver/Gold data quality gates on every hourly run)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Medallion Architecture Section -->
+    <section id="medallion" class="section medallion-section">
+      <h2 class="section-title">Medallion Architecture</h2>
+      <p class="section-subtitle">
+        Three immutable, progressively refined data layers — each with a clear purpose and contract
+      </p>
+
+      <div class="medallion-layers">
+        <div class="medallion-card medallion-bronze">
+          <div class="medallion-header">
+            <span class="medallion-icon">🥉</span>
+            <h3>Bronze Layer</h3>
+            <span class="medallion-badge">Append-Only</span>
+          </div>
+          <div class="medallion-body">
+            <p class="medallion-desc">Raw CDC events, immutable audit trail. Every INSERT, UPDATE, and DELETE from MySQL is preserved with the <code>__op</code> operation field.</p>
+            <ul class="medallion-tables">
+              <li><code>lakehouse.bronze.orders</code></li>
+              <li><code>lakehouse.bronze.customers</code></li>
+            </ul>
+            <div class="medallion-rule">
+              <strong>Rule:</strong> Bronze is NEVER modified after write. Replay the entire pipeline from any snapshot.
+            </div>
+          </div>
+        </div>
+
+        <div class="medallion-arrow">→</div>
+
+        <div class="medallion-card medallion-silver">
+          <div class="medallion-header">
+            <span class="medallion-icon">🥈</span>
+            <h3>Silver Layer</h3>
+            <span class="medallion-badge">Incremental Merge</span>
+          </div>
+          <div class="medallion-body">
+            <p class="medallion-desc">Deduped, latest-state records. dbt applies ROW_NUMBER() deduplication, filters out delete ops, and merges on <code>unique_key=order_id</code>.</p>
+            <ul class="medallion-tables">
+              <li><code>lakehouse.silver.orders_silver</code></li>
+              <li><code>lakehouse.silver.customers_silver</code></li>
+            </ul>
+            <div class="medallion-rule">
+              <strong>Tests:</strong> unique, not_null, relationships, amount &gt; 0 — all gates must pass.
+            </div>
+          </div>
+        </div>
+
+        <div class="medallion-arrow">→</div>
+
+        <div class="medallion-card medallion-gold">
+          <div class="medallion-header">
+            <span class="medallion-icon">🥇</span>
+            <h3>Gold Layer</h3>
+            <span class="medallion-badge">Business Metrics</span>
+          </div>
+          <div class="medallion-body">
+            <p class="medallion-desc">Denormalized, analytics-ready tables built from Silver JOINs. Directly consumed by .NET API, MLflow, and BI dashboards via Trino.</p>
+            <ul class="medallion-tables">
+              <li><code>lakehouse.gold.fact_orders</code></li>
+              <li><code>lakehouse.gold.dim_customers</code></li>
+              <li><code>lakehouse.gold.agg_daily_revenue</code></li>
+            </ul>
+            <div class="medallion-rule">
+              <strong>Consumer:</strong> Trino federation queries — sub-second interactive analytics.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section id="architecture" class="section">
+      <h2 class="section-title">Architecture</h2>
+      <p class="section-subtitle">
+        CDC-driven, open table format lakehouse with federated query and end-to-end lineage
+      </p>
+
+      <div class="architecture-section">
+        <h3 style="margin-bottom: 2rem; font-size: 1.75rem">Lakehouse V2 — Full System Architecture</h3>
+        <div class="diagram-container">
+          <div class="mermaid">
+graph TB
+  subgraph Sources
+    MYSQL[(MySQL 8.0)]
+    KP[Kafka Producer]
+  end
+  subgraph CDC_Ingestion
+    DEB[Debezium 2.5<br/>Binlog CDC]
+  end
+  subgraph Streaming
+    ZK[Zookeeper] --> KAFKA[Kafka 7.5.0]
+    KP --> KAFKA
+    DEB --> KAFKA
+  end
+  subgraph Processing
+    SPB[Spark Structured Streaming<br/>foreachBatch]
+    FLINK[Apache Flink 1.18<br/>Stateful Windows]
+  end
+  subgraph Medallion["Medallion Lakehouse — Iceberg on MinIO"]
+    BRONZE[Bronze — Append-only CDC]
+    SILVER[Silver — Deduped, Latest State]
+    GOLD[Gold — Business Metrics]
+  end
+  subgraph Transformation
+    DBT[dbt 1.7.2<br/>SQL-as-Code Models]
+    AIR[Airflow 2.7.3<br/>dbt DAG at hourly]
+  end
+  subgraph Query
+    TRINO[Trino 435<br/>MPP Federation]
+    ICEREST[Iceberg REST Catalog<br/>:8181]
+  end
+  subgraph Lineage
+    MARQ[Marquez UI :3000]
+  end
+  subgraph Serving
+    API[.NET 8 API :5000]
+    MLFLOW[MLflow :5001]
+  end
+  subgraph Observability
+    PROM[Prometheus] --> GRAF[Grafana :3001]
+  end
+  MYSQL --> DEB
+  KAFKA --> SPB
+  KAFKA --> FLINK
+  SPB --> BRONZE
+  FLINK --> BRONZE
+  BRONZE --> SILVER
+  SILVER --> GOLD
+  AIR --> DBT
+  DBT --> SILVER
+  DBT --> GOLD
+  GOLD --> TRINO
+  TRINO --> ICEREST
+  ICEREST --> MINIO[(MinIO)]
+  TRINO --> API
+  TRINO --> MLFLOW
+  DBT --> MARQ
+          </div>
+        </div>
+      </div>
+
+      <div class="architecture-section" style="margin-top: 3rem">
+        <h3 style="margin-bottom: 2rem; font-size: 1.75rem">CDC → Bronze Pipeline Flow</h3>
+        <div class="diagram-container">
+          <div class="mermaid">
+sequenceDiagram
+  participant MY as MySQL
+  participant DEB as Debezium
+  participant KF as Kafka
+  participant SP as Spark Streaming
+  participant ICE as Iceberg Bronze
+  participant TR as Trino
+  MY->>DEB: binlog event (INSERT/UPDATE/DELETE)
+  DEB->>KF: CDC message with __op field
+  Note over KF: topic: cdc.source_db.orders
+  KF->>SP: consume stream (30s trigger)
+  SP->>SP: parse CDC schema, add _ingested_at
+  SP->>ICE: writeTo("lakehouse.bronze.orders").append()
+  Note over ICE: Append-only, __op preserved
+  TR->>ICE: SELECT * FROM iceberg.bronze.orders
+          </div>
+        </div>
+      </div>
+
+      <div class="architecture-section" style="margin-top: 3rem">
+        <h3 style="margin-bottom: 2rem; font-size: 1.75rem">dbt Transformation — Bronze → Silver → Gold</h3>
+        <div class="diagram-container">
+          <div class="mermaid">
+sequenceDiagram
+  participant AF as Airflow (hourly)
+  participant DBT as dbt
+  participant BR as Bronze (Iceberg)
+  participant SV as Silver (Iceberg)
+  participant GD as Gold (Iceberg)
+  participant TR as Trino
+  AF->>DBT: trigger dbt_orchestration_dag
+  DBT->>BR: bronze/orders_raw.sql (view)
+  DBT->>SV: silver/orders_silver.sql (incremental merge)
+  Note over SV: ROW_NUMBER() dedup, filter __op='d'
+  DBT->>DBT: dbt test silver — unique, not_null, relationships
+  DBT->>GD: gold/fact_orders.sql (table)
+  DBT->>GD: gold/agg_daily_revenue.sql (table)
+  DBT->>DBT: dbt test gold
+  DBT->>DBT: dbt docs generate
+  TR->>GD: SELECT * FROM iceberg.gold.fact_orders
+          </div>
+        </div>
+      </div>
+
+      <div class="architecture-section" style="margin-top: 3rem">
+        <h3 style="margin-bottom: 2rem; font-size: 1.75rem">Docker Compose Stack (28 Services)</h3>
+        <div class="diagram-container">
+          <div class="mermaid">
+graph TB
+  subgraph Messaging
+    ZK[Zookeeper :2181] --> KAFKA[Kafka :9092]
+    AKHQ[AKHQ :8084]
+  end
+  subgraph CDC
+    DEB[Debezium :8083]
+  end
+  subgraph Lakehouse
+    ICEREST[Iceberg REST :8181]
+    TRINO[Trino :8080]
+    DBT[dbt internal]
+  end
+  subgraph Data
+    MYSQL[MySQL :3306]
+    PG[PostgreSQL :5432]
+    REDIS[Redis :6379]
+    MONGO[MongoDB :27017]
+    MINIO[MinIO :9000]
+  end
+  subgraph Orchestration
+    AIR[Airflow :8090]
+  end
+  subgraph Processing
+    SM[Spark Master :8081]
+    SW[Spark Worker]
+    FLINK[Flink :8082]
+  end
+  subgraph Serving
+    MLF[MLflow :5001]
+    API[.NET API :5000]
+  end
+  subgraph Lineage
+    MARQ[Marquez :3000]
+  end
+  subgraph Monitoring
+    PROM[Prometheus :9090]
+    GRAF[Grafana :3001]
+  end
+  DEB --> KAFKA
+  TRINO --> ICEREST
+  ICEREST --> MINIO
+  AIR --> DBT
+  SM --> SW
+  SM --> MINIO
+  SM --> KAFKA
+  MLF --> PG
+  API --> PG
+  API --> KAFKA
+  PROM --> GRAF
+  DBT --> MARQ
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technologies Section -->
+    <section id="technologies" class="section">
+      <h2 class="section-title">Technology Stack</h2>
+      <p class="section-subtitle">Open-source, cloud-native tools for a production-grade Data Lakehouse</p>
+
+      <div class="tech-stack">
+        <div class="tech-categories">
+          <div class="tech-category">
+            <h3 class="tech-category-title">🏔️ Lakehouse Core</h3>
+            <ul class="tech-list">
+              <li class="tech-item">🏔️ Apache Iceberg — Open Table Format (Bronze/Silver/Gold)</li>
+              <li class="tech-item">🔗 Iceberg REST Catalog — Lightweight, vendor-neutral catalog</li>
+              <li class="tech-item">🔺 Trino 435 — MPP Federation Query Engine</li>
+              <li class="tech-item">📦 dbt 1.7.2 (Trino adapter) — SQL-as-code transformations</li>
+            </ul>
+          </div>
+
+          <div class="tech-category">
+            <h3 class="tech-category-title">⚡ Ingestion & Streaming</h3>
+            <ul class="tech-list">
+              <li class="tech-item">⚡ Debezium 2.5 — MySQL binlog CDC connector</li>
+              <li class="tech-item">📫 Apache Kafka 7.5.0 — CDC topic bus + event streaming</li>
+              <li class="tech-item">🦁 Zookeeper — Kafka coordination</li>
+              <li class="tech-item">🔍 AKHQ — Kafka UI (topics, consumer groups)</li>
+              <li class="tech-item">⚙️ Spark 3.5.3 — Structured Streaming → Iceberg Bronze</li>
+              <li class="tech-item">🌊 Apache Flink 1.18 — Stateful windowed streaming (Phase 3)</li>
+            </ul>
+          </div>
+
+          <div class="tech-category">
+            <h3 class="tech-category-title">🔄 Orchestration & Lineage</h3>
+            <ul class="tech-list">
+              <li class="tech-item">🌀 Apache Airflow 2.7.3 — dbt DAG orchestration (4 DAGs)</li>
+              <li class="tech-item">🗺️ OpenLineage — Lineage event emission standard</li>
+              <li class="tech-item">📍 Marquez 0.46.0 — Lineage graph UI and API</li>
+            </ul>
+          </div>
+
+          <div class="tech-category">
+            <h3 class="tech-category-title">💾 Databases & Storage</h3>
+            <ul class="tech-list">
+              <li class="tech-item">🪣 MinIO — S3-compatible lakehouse object storage</li>
+              <li class="tech-item">🐘 PostgreSQL 15 — Federation target + MLflow backend</li>
+              <li class="tech-item">🐬 MySQL 8.0 — Source OLTP database (CDC source)</li>
+              <li class="tech-item">🍃 MongoDB 6.0 — NoSQL document store</li>
+              <li class="tech-item">⚡ Redis 7 — In-memory cache</li>
+            </ul>
+          </div>
+
+          <div class="tech-category">
+            <h3 class="tech-category-title">📊 Orchestration & API</h3>
+            <ul class="tech-list">
+              <li class="tech-item">🔧 .NET 8 / C# — REST API (16 endpoints, Swagger)</li>
+              <li class="tech-item">📦 Serilog + Polly — Structured logging & retry</li>
+              <li class="tech-item">🎯 Dapper — Micro-ORM for DB access</li>
+              <li class="tech-item">🔬 MLflow 2.9.2 — Experiment tracking & model registry</li>
+            </ul>
+          </div>
+
+          <div class="tech-category">
+            <h3 class="tech-category-title">🤖 Monitoring & Quality</h3>
+            <ul class="tech-list">
+              <li class="tech-item">🔥 Prometheus 2.48 — Metrics collection (Spark, Kafka, Flink, Airflow)</li>
+              <li class="tech-item">📈 Grafana 10.2 — Dashboards & alerting</li>
+              <li class="tech-item">✅ dbt tests — Column-level quality gates (Silver & Gold layers)</li>
+            </ul>
+          </div>
+
+          <div class="tech-category">
+            <h3 class="tech-category-title">🚀 DevOps & Deployment</h3>
+            <ul class="tech-list">
+              <li class="tech-item">🐳 Docker Compose — Local development (28 services)</li>
+              <li class="tech-item">☸️ Kubernetes + Helm — Production deployment</li>
+              <li class="tech-item">🏗️ Terraform — AWS Infrastructure (VPC, EKS, RDS, S3)</li>
+              <li class="tech-item">🚀 Argo CD — GitOps continuous delivery</li>
+              <li class="tech-item">⚙️ GitHub Actions — CI/CD pipeline</li>
+            </ul>
+          </div>
+
+          <div class="tech-category">
+            <h3 class="tech-category-title">📋 Languages</h3>
+            <ul class="tech-list">
+              <li class="tech-item">🐍 Python 3.10 — Pipeline code, Spark jobs, Flink jobs, DAGs</li>
+              <li class="tech-item">🔧 C# / .NET 8 — Backend REST API</li>
+              <li class="tech-item">🗄️ SQL (dbt) — Medallion layer transformations</li>
+              <li class="tech-item">🌐 HTML5 / CSS3 / JavaScript — Wiki frontend</li>
+              <li class="tech-item">📝 HCL — Terraform infrastructure</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section">
+      <h2 class="section-title">Key Features</h2>
+      <p class="section-subtitle">Production lakehouse capabilities you can demo and extend</p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🕐</div>
+          <h3 class="feature-title">Iceberg Time Travel</h3>
+          <p class="feature-description">
+            Query any Bronze table at any past timestamp. Browse snapshot history with
+            <code>orders$snapshots</code>. Full audit trail — no data is ever overwritten in Bronze.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3 class="feature-title">Schema Evolution</h3>
+          <p class="feature-description">
+            <code>ALTER TABLE … ADD COLUMN</code> with zero downtime and no file rewrite. Old rows return NULL
+            for new columns. Partition evolution: mix daily and monthly partitions in the same table.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔀</div>
+          <h3 class="feature-title">CDC — Change Data Capture</h3>
+          <p class="feature-description">
+            Debezium captures every INSERT, UPDATE, DELETE from MySQL binlog within seconds. The
+            <code>__op</code> field propagates through Bronze so Silver can apply delete logic without data loss.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🧪</div>
+          <h3 class="feature-title">dbt Data Quality Gates</h3>
+          <p class="feature-description">
+            Every hourly dbt run tests Silver and Gold: <code>unique</code>, <code>not_null</code>,
+            <code>relationships</code>, and custom <code>expression_is_true</code> checks. Fail fast before
+            bad data reaches consumers.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3 class="feature-title">Trino Federation</h3>
+          <p class="feature-description">
+            Single SQL query spanning Iceberg Gold layer AND PostgreSQL for discrepancy checks. Trino = interactive
+            queries; Spark = batch transforms. Clean separation of concerns.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🗺️</div>
+          <h3 class="feature-title">End-to-End Data Lineage</h3>
+          <p class="feature-description">
+            dbt emits OpenLineage events on every run. Marquez UI shows the complete Bronze → Silver → Gold
+            lineage graph with column-level impact analysis and dbt model documentation.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <h3 class="feature-title">Observability</h3>
+          <p class="feature-description">
+            Prometheus scrapes Spark, Kafka, Flink, and Airflow metrics. Grafana dashboards track pipeline
+            health, CDC lag, Iceberg commit rates, and SLA compliance with intelligent alerting.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🌊</div>
+          <h3 class="feature-title">Flink Stateful Streaming</h3>
+          <p class="feature-description">
+            Tumbling event-time windows (1 min) with watermark-based late data handling. KeyBy device_id →
+            aggregate per window → write to Iceberg Bronze. Demonstrates event time vs processing time.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📦</div>
+          <h3 class="feature-title">Containerized & Cloud-Ready</h3>
+          <p class="feature-description">
+            All 28 services in a single <code>docker compose up -d</code>. Deploy to AWS/GCP/Azure or on-prem
+            Kubernetes with provider-specific Helm values. Full IaC with Terraform for AWS infrastructure.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h3 class="feature-title">ML Integration</h3>
+          <p class="feature-description">
+            MLflow reads from the Gold layer via Trino for feature engineering. Experiment tracking with
+            PostgreSQL backend and MinIO artifact storage.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3 class="feature-title">CI/CD & GitOps</h3>
+          <p class="feature-description">
+            GitHub Actions pipeline: lint → test → build → integration test. Argo CD GitOps for K8s
+            deployments. Blue/Green and Canary strategies with automated Prometheus metric analysis.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔧</div>
+          <h3 class="feature-title">.NET 8 REST API</h3>
+          <p class="feature-description">
+            16 endpoints across 7 controllers. Reads from Trino (Gold layer). Swagger docs, Serilog request
+            correlation, Polly 3x exponential retry, 6 health probes. Production-ready API architecture.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Deployment Section -->
+    <section id="deployment" class="section">
+      <h2 class="section-title">Deployment Strategies</h2>
+      <p class="section-subtitle">Enterprise-grade deployment patterns for zero-downtime releases</p>
+
+      <div class="deployment-grid">
+        <div class="deployment-card">
+          <h3 class="deployment-title">
+            🔵🟢 Blue/Green Deployment
+            <span class="deployment-badge">Zero Downtime</span>
+          </h3>
+          <p style="color: var(--text-secondary); margin: 1rem 0">
+            Deploy new version alongside current version, then switch traffic instantly. Instant rollback capability by
+            switching back to previous version.
+          </p>
+          <ul class="deployment-features">
+            <li>Instant traffic switching between versions</li>
+            <li>Zero downtime during deployment</li>
+            <li>Immediate rollback capability</li>
+            <li>Full testing in production environment</li>
+            <li>Preview environment before promotion</li>
+          </ul>
+        </div>
+
+        <div class="deployment-card">
+          <h3 class="deployment-title">
+            🕯️ Canary Deployment
+            <span class="deployment-badge">Progressive Rollout</span>
+          </h3>
+          <p style="color: var(--text-secondary); margin: 1rem 0">
+            Gradually shift traffic from old to new version with automated analysis. Detect issues early and rollback
+            automatically if metrics degrade.
+          </p>
+          <ul class="deployment-features">
+            <li>Progressive traffic shifting (10% → 25% → 50% → 100%)</li>
+            <li>Automated Prometheus metrics analysis</li>
+            <li>Auto-rollback on failure detection</li>
+            <li>Reduced blast radius for issues</li>
+            <li>Real-time performance comparison</li>
+          </ul>
+        </div>
+
+        <div class="deployment-card">
+          <h3 class="deployment-title">
+            🔄 Rolling Deployment
+            <span class="deployment-badge">Incremental Update</span>
+          </h3>
+          <p style="color: var(--text-secondary); margin: 1rem 0">
+            Update pods incrementally while maintaining service availability. Ideal for stateless services with minimal
+            resource requirements.
+          </p>
+          <ul class="deployment-features">
+            <li>Incremental pod updates</li>
+            <li>Configurable update speed</li>
+            <li>Health checks before promotion</li>
+            <li>Pause and resume capability</li>
+            <li>Minimal resource overhead</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="architecture-section" style="margin-top: 3rem">
+        <h3 style="margin-bottom: 2rem; font-size: 1.75rem">CI/CD Pipeline Flow</h3>
+        <div class="diagram-container">
+          <div class="mermaid">
+graph LR
+  subgraph Development
+    DEV[Developer] --> GIT[Git Push]
+  end
+  subgraph CI/CD
+    GIT --> GHA[GitHub Actions]
+    GHA --> TEST[Run Tests]
+    TEST --> BUILD[Build Images]
+    BUILD --> PUSH[Push to GHCR]
+  end
+  subgraph Deploy
+    PUSH --> HELM[Helm Chart]
+    HELM --> K8S[Kubernetes]
+  end
+  subgraph Infra
+    TERRA[Terraform] --> CLOUD[AWS/GCP/Azure]
+    CLOUD --> K8S
+  end
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Getting Started Section -->
+    <section id="getting-started" class="section">
+      <h2 class="section-title">Getting Started</h2>
+      <p class="section-subtitle">Deploy the full Lakehouse V2 stack and run your first CDC flow end-to-end</p>
+
+      <div class="getting-started">
+        <div class="steps-container">
+          <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h3>Clone & Configure</h3>
+              <p>Get the source code and set up environment variables</p>
+              <div class="code-block">
+                <div class="code-header">
+                  <div class="mac-dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                  <span class="code-language">bash</span>
+                  <button class="copy-button" onclick="copyCode(this)">📋 Copy</button>
+                </div>
+                <pre><code>git clone https://github.com/naomitruong/End-to-End-Data-Pipeline.git
+cd End-to-End-Data-Pipeline
+cp .env.example .env</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h3>Start All 28 Services</h3>
+              <p>Build images and launch the complete Lakehouse V2 stack</p>
+              <div class="code-block">
+                <div class="code-header">
+                  <div class="mac-dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                  <span class="code-language">bash</span>
+                  <button class="copy-button" onclick="copyCode(this)">📋 Copy</button>
+                </div>
+                <pre><code>make build && make up
+
+# Phase 1 only (16GB RAM):
+make up-lite</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h3>Access Services</h3>
+              <p>Key service URLs after the stack is running:</p>
+              <ul style="list-style: none; margin-top: 1rem; color: var(--text-secondary)">
+                <li style="padding: 0.5rem 0">
+                  🌀 <strong>Airflow UI:</strong>
+                  <a href="http://localhost:8090" style="color: var(--primary-color)">http://localhost:8090</a>
+                  (admin / airflow_admin_2024)
+                </li>
+                <li style="padding: 0.5rem 0">
+                  🔺 <strong>Trino UI:</strong>
+                  <a href="http://localhost:8080" style="color: var(--primary-color)">http://localhost:8080</a>
+                </li>
+                <li style="padding: 0.5rem 0">
+                  🔍 <strong>AKHQ (Kafka):</strong>
+                  <a href="http://localhost:8084" style="color: var(--primary-color)">http://localhost:8084</a>
+                </li>
+                <li style="padding: 0.5rem 0">
+                  🗺️ <strong>Marquez (Lineage):</strong>
+                  <a href="http://localhost:3000" style="color: var(--primary-color)">http://localhost:3000</a>
+                </li>
+                <li style="padding: 0.5rem 0">
+                  🪣 <strong>MinIO Console:</strong>
+                  <a href="http://localhost:9001" style="color: var(--primary-color)">http://localhost:9001</a>
+                  (minio / minio_secret_2024)
+                </li>
+                <li style="padding: 0.5rem 0">
+                  📈 <strong>Grafana:</strong>
+                  <a href="http://localhost:3001" style="color: var(--primary-color)">http://localhost:3001</a>
+                  (admin / admin_secret_2024)
+                </li>
+                <li style="padding: 0.5rem 0">
+                  🔬 <strong>MLflow:</strong>
+                  <a href="http://localhost:5001" style="color: var(--primary-color)">http://localhost:5001</a>
+                </li>
+                <li style="padding: 0.5rem 0">
+                  🔧 <strong>API Swagger:</strong>
+                  <a href="http://localhost:5000/swagger" style="color: var(--primary-color)">http://localhost:5000/swagger</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <h3>Register Debezium CDC Connector</h3>
+              <p>Start capturing MySQL binlog events to Kafka</p>
+              <div class="code-block">
+                <div class="code-header">
+                  <div class="mac-dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                  <span class="code-language">bash</span>
+                  <button class="copy-button" onclick="copyCode(this)">📋 Copy</button>
+                </div>
+                <pre><code># Register the MySQL CDC connector
+bash scripts/register_debezium.sh
+
+# Check connector status
+curl http://localhost:8083/connectors/mysql-orders-source/status \
+  | python3 -m json.tool</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">5</div>
+            <div class="step-content">
+              <h3>Trigger a CDC Event → Iceberg Bronze</h3>
+              <p>Insert into MySQL and watch the data flow through Kafka into the Iceberg Bronze layer within 30 seconds</p>
+              <div class="code-block">
+                <div class="code-header">
+                  <div class="mac-dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                  <span class="code-language">bash</span>
+                  <button class="copy-button" onclick="copyCode(this)">📋 Copy</button>
+                </div>
+                <pre><code># Simulate a CDC event
+docker exec mysql mysql -u pipeline_user -ppipeline_secret_2024 source_db \
+  -e "INSERT INTO orders (customer_id, amount) VALUES (1, 999.99);"
+
+# Wait 30s, then query Bronze via Trino
+docker exec -it trino trino
+> SELECT * FROM iceberg.bronze.orders ORDER BY _ingested_at DESC LIMIT 1;</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">6</div>
+            <div class="step-content">
+              <h3>Run dbt: Bronze → Silver → Gold</h3>
+              <p>Transform Bronze CDC data through Silver (deduped) into Gold (business metrics)</p>
+              <div class="code-block">
+                <div class="code-header">
+                  <div class="mac-dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                  <span class="code-language">bash</span>
+                  <button class="copy-button" onclick="copyCode(this)">📋 Copy</button>
+                </div>
+                <pre><code># Run all dbt models
+docker exec dbt dbt run --project-dir /dbt
+
+# Run dbt data quality tests
+docker exec dbt dbt test --project-dir /dbt
+
+# Query Gold layer via Trino
+docker exec -it trino trino
+> SELECT * FROM iceberg.gold.fact_orders ORDER BY order_id DESC LIMIT 10;
+> SELECT * FROM iceberg.gold.agg_daily_revenue;</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="resources-box">
+        <h3>📚 Additional Resources</h3>
+        <div class="resource-links">
+          <a href="README.md" class="resource-link">
+            <span class="resource-icon">📖</span>
+            <span class="resource-text">
+              <strong>Comprehensive README</strong>
+              <span>Full V2 documentation</span>
+            </span>
+          </a>
+          <a href="LAKEHOUSE_V2_PLAN.txt" class="resource-link">
+            <span class="resource-icon">🏔️</span>
+            <span class="resource-text">
+              <strong>Lakehouse V2 Plan</strong>
+              <span>Upgrade roadmap & demos</span>
+            </span>
+          </a>
+          <a href="ARCHITECTURE.md" class="resource-link">
+            <span class="resource-icon">🏗️</span>
+            <span class="resource-text">
+              <strong>Architecture Guide</strong>
+              <span>System design details</span>
+            </span>
+          </a>
+          <a href="QUICK_START.md" class="resource-link">
+            <span class="resource-icon">🚀</span>
+            <span class="resource-text">
+              <strong>Quick Start Guide</strong>
+              <span>Fast deployment commands</span>
+            </span>
+          </a>
+          <a href="DEPLOYMENT_STRATEGIES.md" class="resource-link">
+            <span class="resource-icon">📋</span>
+            <span class="resource-text">
+              <strong>Deployment Strategies</strong>
+              <span>Blue/Green &amp; Canary</span>
+            </span>
+          </a>
+          <a href="End_to_End_Data_Pipeline.ipynb" class="resource-link">
+            <span class="resource-icon">📓</span>
+            <span class="resource-text">
+              <strong>Jupyter Notebook</strong>
+              <span>Interactive tutorial</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>About</h3>
+          <p style="color: var(--text-secondary); line-height: 1.6; margin-top: 1rem">
+            A production-grade Data Lakehouse following the Medallion Architecture (Bronze/Silver/Gold) with
+            CDC ingestion, open table format, SQL-as-code transformations, federated queries, and complete
+            data lineage — 28 Docker services, one command.
+          </p>
+          <div class="social-links">
+            <a href="https://github.com/naomitruong/End-to-End-Data-Pipeline" class="social-link" title="GitHub">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-section">
+          <h3>Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#medallion">Medallion Layers</a></li>
+            <li><a href="#technologies">Technologies</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#getting-started">Getting Started</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-section">
+          <h3>Documentation</h3>
+          <ul class="footer-links">
+            <li><a href="README.md">README</a></li>
+            <li><a href="LAKEHOUSE_V2_PLAN.txt">Lakehouse V2 Plan</a></li>
+            <li><a href="ARCHITECTURE.md">Architecture Guide</a></li>
+            <li><a href="QUICK_START.md">Quick Start</a></li>
+            <li><a href="DEPLOYMENT_STRATEGIES.md">Deployment Strategies</a></li>
+            <li><a href="End_to_End_Data_Pipeline.ipynb">Jupyter Notebook</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-section">
+          <h3>Technologies</h3>
+          <ul class="footer-links">
+            <li><a href="https://iceberg.apache.org/">Apache Iceberg</a></li>
+            <li><a href="https://debezium.io/">Debezium CDC</a></li>
+            <li><a href="https://trino.io/">Trino</a></li>
+            <li><a href="https://www.getdbt.com/">dbt</a></li>
+            <li><a href="https://flink.apache.org/">Apache Flink</a></li>
+            <li><a href="https://marquezproject.ai/">Marquez</a></li>
+            <li><a href="https://spark.apache.org/">Apache Spark</a></li>
+            <li><a href="https://airflow.apache.org/">Apache Airflow</a></li>
+            <li><a href="https://kafka.apache.org/">Apache Kafka</a></li>
+            <li><a href="https://mlflow.org/">MLflow</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>
+          &copy; 2025-2026 Data Lakehouse V2. Licensed under
+          <a href="LICENSE" style="color: var(--primary-color)">MIT License</a>.
+        </p>
+        <p style="margin-top: 0.5rem">
+          Created by <a href="https://github.com/naomitruong" style="color: var(--primary-color)">Naomi Truong</a>
+        </p>
+      </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <a href="#" class="back-to-top">↑</a>
+
+    <!-- Scripts -->
+    <script src="packages/script.js"></script>
+  </body>
+</html>

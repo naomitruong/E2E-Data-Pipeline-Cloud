@@ -1,0 +1,452 @@
+================================================================================
+  DATA LAKEHOUSE V2 — BUILD PLAN
+  Project: End-to-End Data Pipeline → Lakehouse Upgrade
+  Created: 2026-06-11
+================================================================================
+
+OVERVIEW
+--------
+Upgrade the existing batch ETL pipeline into a production-grade Data Lakehouse
+following the Medallion Architecture (Bronze / Silver / Gold) with CDC ingestion,
+open table format, SQL-as-code transformation, and data lineage.
+
+STACK CHANGES
+-------------
+CURRENT                           V2 LAKEHOUSE
+─────────────────────────────────────────────────────────────────
+Airflow batch (MySQL → PG)    →   Debezium CDC → Kafka
+MinIO (raw Parquet files)     →   Apache Iceberg on MinIO
+PostgreSQL warehouse          →   Iceberg tables (Bronze/Silver/Gold)
+Spark batch jobs              →   Spark Structured Streaming (Iceberg write)
+warehouse_transform_dag.py    →   dbt models (SQL, version-controlled)
+Great Expectations stub       →   dbt tests + schema.yml
+Snowflake connector (stub)    →   Trino (federation query engine)
+N/A                           →   OpenLineage / Marquez (data lineage)
+N/A                           →   Apache Flink (stateful stream processing)
+
+ARCHITECTURE FLOW
+-----------------
+MySQL (source_db)
+    |
+    v  [Debezium CDC — binlog capture]
+Kafka topics: cdc.source_db.orders, cdc.source_db.customers
+    |
+    v  [Spark Structured Streaming — foreachBatch]
+Bronze Layer (Iceberg on MinIO)
+    |-- lakehouse.bronze.orders          append-only, all CDC ops preserved
+    |-- lakehouse.bronze.customers       append-only, all CDC ops preserved
+    |
+    v  [dbt incremental models — merge strategy]
+Silver Layer (Iceberg on MinIO)
+    |-- lakehouse.silver.orders_silver   deduped, latest state, deletes removed
+    |-- lakehouse.silver.customers_silver
+    |
+    v  [dbt table models — business logic]
+Gold Layer (Iceberg on MinIO)
+    |-- lakehouse.gold.fact_orders
+    |-- lakehouse.gold.agg_daily_revenue
+    |-- lakehouse.gold.dim_customers
+    |
+    v  [Trino — federation query engine]
+BI Dashboards + .NET API + MLflow (fed from Gold layer)
+
+SERVICES TO ADD (docker-compose.yaml)
+--------------------------------------
+Service             Image                               Port
+──────────────────────────────────────────────────────────────
+debezium            debezium/connect:2.5                8083
+iceberg-rest        tabulario/iceberg-rest:0.10.0       8181
+trino               trinodb/trino:435                   8080
+dbt                 ghcr.io/dbt-labs/dbt-trino:1.7.2   (internal)
+marquez             marquezproject/marquez:0.46.0       5000/5001
+marquez-web         marquezproject/marquez-web:0.46.0   3000
+flink-jobmanager    flink:1.18-scala_2.12-java11        8082
+flink-taskmanager   flink:1.18-scala_2.12-java11        (internal)
+
+SERVICES TO KEEP (unchanged)
+------------------------------
+- Zookeeper + Kafka + AKHQ
+- Airflow (role changes: orchestrate dbt runs, not ingest)
+- Spark Master + Worker
+- MinIO
+- PostgreSQL + MySQL
+- MongoDB + Redis
+- Prometheus + Grafana
+- MLflow
+
+FILE STRUCTURE  [NEW] = new file,  [MOD] = modified,  [KEEP] = unchanged
+-------------------------------------------------------------------------
+lakehouse-v2/
+├── docker-compose.yaml                          [MOD]
+├── .env                                         [MOD]
+│
+├── debezium/                                    [NEW]
+│   └── connectors/
+│       └── mysql-source.json
+│
+├── spark/
+│   ├── spark_batch_job.py                       [KEEP]
+│   ├── spark_streaming_job.py                   [REWRITE — write Iceberg Bronze]
+│   └── spark_iceberg_job.py                     [NEW — batch Bronze writer]
+│
+├── flink/                                       [NEW — Phase 3]
+│   └── flink_streaming_job.py
+│
+├── dbt/                                         [NEW]
+│   ├── dbt_project.yml
+│   ├── profiles.yml
+│   ├── packages.yml
+│   ├── models/
+│   │   ├── bronze/
+│   │   │   ├── orders_raw.sql               view on Iceberg table
+│   │   │   └── customers_raw.sql
+│   │   ├── silver/
+│   │   │   ├── orders_silver.sql            incremental, merge, dedup
+│   │   │   ├── customers_silver.sql
+│   │   │   └── schema.yml                   dbt tests (unique, not_null, etc.)
+│   │   └── gold/
+│   │       ├── fact_orders.sql
+│   │       ├── dim_customers.sql
+│   │       └── agg_daily_revenue.sql
+│   └── tests/
+│       └── assert_no_negative_amounts.sql
+│
+├── airflow/dags/
+│   ├── batch_ingestion_dag.py                   [KEEP]
+│   ├── streaming_monitoring_dag.py              [KEEP]
+│   ├── warehouse_transform_dag.py               [DEPRECATED — keep for reference]
+│   └── dbt_orchestration_dag.py                [NEW — replaces warehouse dag]
+│
+├── trino/                                       [NEW]
+│   ├── config.properties
+│   └── catalog/
+│       ├── iceberg.properties
+│       └── postgresql.properties
+│
+├── openlineage/                                 [NEW — Phase 2]
+│   └── openlineage.yml
+│
+└── scripts/
+    ├── init_db.sql                              [MOD — add Debezium user + binlog]
+    └── register_debezium.sh                    [NEW]
+
+================================================================================
+PHASE 1 — CORE LAKEHOUSE  (Weeks 1–3)
+================================================================================
+
+[ ] STEP 1: Enable MySQL binlog + create Debezium user
+    File: scripts/init_db.sql
+    - Add: CREATE USER 'debezium'@'%' IDENTIFIED BY 'debezium_secret'
+    - Grant: SELECT, RELOAD, SHOW DATABASES, REPLICATION SLAVE, REPLICATION CLIENT
+    - Add column updated_at to orders and customers tables
+    File: docker-compose.yaml (mysql service)
+    - Add command flags: --binlog-format=ROW --log-bin=mysql-bin --server-id=1
+                         --binlog-row-image=FULL
+    Verify: docker exec mysql mysql -u root -e "SHOW MASTER STATUS;"
+
+[ ] STEP 2: Deploy Debezium CDC connector
+    File: debezium/connectors/mysql-source.json
+    - connector.class: MySqlConnector
+    - topic.prefix: cdc
+    - transforms.unwrap: ExtractNewRecordState (flatten CDC envelope)
+    - add.fields: op,ts_ms,db,table
+    - delete.handling.mode: rewrite
+    File: scripts/register_debezium.sh
+    - POST connector config to http://localhost:8083/connectors
+    Verify: AKHQ at http://localhost:8084 — confirm topic cdc.source_db.orders exists
+            INSERT into MySQL → message appears in Kafka within seconds
+
+[ ] STEP 3: Configure Trino + Iceberg REST catalog
+    File: trino/catalog/iceberg.properties
+    - connector.name=iceberg
+    - iceberg.catalog.type=rest, uri=http://iceberg-rest:8181
+    - s3.endpoint=http://minio:9000, s3.path-style-access=true
+    File: trino/catalog/postgresql.properties
+    - connector.name=postgresql  (for federation queries)
+    File: trino/config.properties
+    - coordinator=true, query.max-memory=2GB
+    Verify: docker exec trino trino --execute "SHOW CATALOGS;"
+
+[ ] STEP 4: Rewrite Spark Streaming — Kafka CDC → Iceberg Bronze
+    File: spark/spark_streaming_job.py  [REWRITE]
+    - SparkSession config: Iceberg REST catalog + S3A/MinIO
+    - Source: Kafka topic cdc.source_db.orders
+    - Parse CDC schema (order_id, customer_id, amount, __op, __ts_ms)
+    - foreachBatch sink: writeTo("lakehouse.bronze.orders").append()
+    - Bronze DDL: PARTITIONED BY (days(order_date))
+    - Checkpoint: /opt/spark_checkpoints/iceberg_bronze_orders
+    - Trigger: processingTime="30 seconds"
+    Key rules:
+    - Bronze is APPEND-ONLY — never merge, never delete
+    - Preserve __op field so Silver layer can apply delete logic
+    Verify: Trino → SELECT COUNT(*) FROM iceberg.bronze.orders;
+            INSERT into MySQL → row count increases within 30 seconds
+
+[ ] STEP 5: dbt project — Bronze views, Silver incremental, Gold tables
+    File: dbt/dbt_project.yml
+    - bronze: materialized=view
+    - silver: materialized=incremental, unique_key=order_id, strategy=merge
+    - gold:   materialized=table
+    File: dbt/profiles.yml
+    - type=trino, host=trino, port=8080
+    Models:
+    - bronze/orders_raw.sql
+        SELECT * FROM lakehouse.bronze.orders
+    - silver/orders_silver.sql
+        ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY _cdc_ts_ms DESC)
+        Filter out _cdc_op = 'd' (deleted records excluded from Silver)
+        Incremental filter: _ingested_at > MAX(_ingested_at) from this table
+    - gold/fact_orders.sql
+        JOIN silver orders + customers + date spine
+    - gold/agg_daily_revenue.sql
+        GROUP BY order_date_day: total_orders, total_revenue, avg_order_value
+    dbt tests (silver/schema.yml):
+    - orders_silver.order_id:    unique + not_null
+    - orders_silver.amount:      expression_is_true: "> 0"
+    - orders_silver.customer_id: relationships to ref('customers_silver')
+    - orders_silver.last_operation: accepted_values: ['c', 'u']
+    Verify: docker exec dbt dbt run --project-dir /dbt
+            docker exec dbt dbt test --project-dir /dbt  — all tests green
+
+[ ] STEP 6: dbt Orchestration DAG (replaces warehouse_transform_dag)
+    File: airflow/dags/dbt_orchestration_dag.py
+    Schedule: @hourly
+    Task chain:
+      dbt_debug
+        → dbt_run_bronze
+        → dbt_run_silver → dbt_test_silver
+        → dbt_run_gold   → dbt_test_gold
+        → dbt_generate_docs
+    Verify: Trigger DAG manually — all tasks succeed
+
+================================================================================
+PHASE 2 — DATA QUALITY + LINEAGE  (Week 4)
+================================================================================
+
+[ ] STEP 7: OpenLineage + Marquez
+    File: docker-compose.yaml
+    - Add marquez + marquez-web services
+    File: .env
+    - AIRFLOW__LINEAGE__BACKEND=airflow.lineage.backend.OpenLineageBackend
+    - OPENLINEAGE_URL=http://marquez:5000
+    - OPENLINEAGE_NAMESPACE=lakehouse-pipeline
+    File: dbt/packages.yml
+    - Add OpenLineage/openlineage-dbt package
+    File: dbt/dbt_project.yml
+    - on-run-start / on-run-end hooks for lineage emission
+    Verify: Marquez UI at http://localhost:3000
+            Run dbt → lineage graph shows bronze → silver → gold
+
+================================================================================
+PHASE 3 — FLINK STREAMING  (Weeks 5–6)
+================================================================================
+
+[ ] STEP 8: Flink stateful streaming job
+    File: flink/flink_streaming_job.py
+    - Source: Kafka topic sensor_readings (existing producer)
+    - WatermarkStrategy: BoundedOutOfOrderness(30 seconds) for late data
+    - KeyBy: device_id
+    - Window: TumblingEventTimeWindows(1 minute)
+    - Aggregate: count, avg, max reading_value per device per window
+    - Sink: Iceberg Bronze sensor_aggregations table (or print() for demo)
+    Key showcases:
+    - Stateful aggregation (not just stateless map/filter)
+    - Watermark-based late data handling
+    - Event time vs processing time distinction
+    Verify: Flink UI at http://localhost:8082
+            Job running with no restarts, metrics visible in Prometheus
+
+================================================================================
+DEMO SCENARIOS (for interviews)
+================================================================================
+
+Demo 1 — End-to-end CDC flow (5 min):
+  docker exec mysql mysql -u pipeline_user -ppipeline_secret_2024 source_db \
+    -e "INSERT INTO orders (customer_id, amount) VALUES (1, 999.99);"
+  → AKHQ: confirm message in topic cdc.source_db.orders
+  → Wait 30s → Trino: SELECT * FROM iceberg.bronze.orders
+                       ORDER BY _ingested_at DESC LIMIT 1;
+  → Trigger dbt DAG → Trino: SELECT * FROM iceberg.gold.fact_orders
+                               WHERE order_id = <new_id>;
+
+Demo 2 — Iceberg Time Travel:
+  SELECT * FROM iceberg.bronze.orders
+  FOR TIMESTAMP AS OF TIMESTAMP '2024-01-15 12:00:00';
+
+  SELECT * FROM iceberg."bronze"."orders$snapshots"
+  ORDER BY committed_at DESC;
+
+Demo 3 — Schema Evolution (zero downtime, no data rewrite):
+  ALTER TABLE iceberg.bronze.orders ADD COLUMN discount DECIMAL(5,2);
+  SELECT order_id, amount, discount FROM iceberg.bronze.orders LIMIT 5;
+  -- Old rows return NULL for discount column — no file rewrite, no downtime
+
+Demo 4 — Partition Evolution:
+  ALTER TABLE iceberg.silver.orders_silver
+  ADD PARTITION FIELD months(order_date);
+  -- Old daily-partitioned data coexists with new monthly partitions
+
+Demo 5 — Federation Query (Trino cross-source JOIN):
+  SELECT
+      i.order_id,
+      i.amount         AS lakehouse_amount,
+      p.amount         AS postgres_amount,
+      i.amount - p.amount AS discrepancy
+  FROM iceberg.gold.fact_orders i
+  JOIN postgresql.public.orders_transformed p ON i.order_id = p.order_id
+  WHERE ABS(i.amount - p.amount) > 0.01;
+
+Demo 6 — dbt lineage + docs:
+  docker exec dbt dbt docs generate --project-dir /dbt
+  docker exec dbt dbt docs serve --host 0.0.0.0 --port 8085
+  → http://localhost:8085 — lineage DAG, column-level documentation
+
+Demo 7 — Data quality gates:
+  docker exec dbt dbt test --project-dir /dbt --select silver
+  → Show: unique, not_null, relationships, expression checks all pass
+
+================================================================================
+KEY TECHNICAL DECISIONS (talking points for interviews)
+================================================================================
+
+1. Why is Bronze append-only?
+   - Immutable audit trail — can replay the entire pipeline from any point
+   - CDC DELETE does not remove data at Bronze; it appends a record with _cdc_op='d'
+   - Silver handles "latest state" logic — concerns are cleanly separated
+
+2. Why Iceberg REST catalog instead of Hive Metastore?
+   - Lightweight — no Hive stack required
+   - REST API — any client works (Spark, Trino, Flink, PyIceberg)
+   - Production path: swap for AWS Glue catalog or Project Nessie
+
+3. Why Trino instead of Spark SQL for queries?
+   - Trino: interactive MPP engine, sub-second latency on Iceberg
+   - Spark: batch/micro-batch transformation engine
+   - Trino federation: query Iceberg + PostgreSQL + MongoDB in one SQL statement
+
+4. Why dbt incremental with merge strategy?
+   - Avoids full reprocessing on every run
+   - Silver receives only new CDC events and merges into the existing table
+   - unique_key=order_id guarantees idempotency
+
+5. Iceberg vs Delta Lake vs Hudi?
+   - Iceberg: open standard, vendor-neutral, best Trino federation support
+   - Delta Lake: better choice if team uses Databricks
+   - Hudi: better for upsert-heavy workloads with frequent small updates
+
+6. Why replace Great Expectations with dbt tests?
+   - dbt tests live inside the same repo as transformations — version controlled together
+   - GE is powerful but introduces operational overhead (Great Expectations Cloud or local store)
+   - For column-level quality (nulls, ranges, referential integrity), dbt tests cover 90% of cases
+
+================================================================================
+ENVIRONMENT VARIABLES TO ADD (.env)
+================================================================================
+
+# Iceberg
+ICEBERG_REST_URI=http://iceberg-rest:8181
+LAKEHOUSE_BUCKET=lakehouse
+
+# Debezium
+DEBEZIUM_MYSQL_USER=debezium
+DEBEZIUM_MYSQL_PASSWORD=debezium_secret
+
+# Trino
+TRINO_HOST=trino
+TRINO_PORT=8080
+
+# OpenLineage / Marquez
+OPENLINEAGE_URL=http://marquez:5000
+OPENLINEAGE_NAMESPACE=lakehouse-pipeline
+AIRFLOW__LINEAGE__BACKEND=airflow.lineage.backend.OpenLineageBackend
+
+================================================================================
+TIMELINE
+================================================================================
+
+Week 1:  Steps 1, 2, 3   MySQL binlog + Debezium + Trino
+         Milestone: INSERT into MySQL → event in Kafka → query via Trino CLI
+
+Week 2:  Step 4           Spark Structured Streaming → Iceberg Bronze
+         Milestone: CDC data visible in Iceberg, queryable through Trino
+
+Week 3:  Steps 5, 6       dbt models + Airflow dbt DAG
+         Milestone: Full pipeline Bronze → Silver → Gold, all dbt tests pass
+
+Week 4:  Step 7           OpenLineage + Marquez
+         Milestone: Complete lineage graph visible in Marquez UI
+
+Weeks 5-6: Step 8         Flink stateful streaming job
+         Milestone: Flink job stable, watermark handling verified, visible in UI
+
+================================================================================
+PITFALLS TO AVOID
+================================================================================
+
+- Do NOT add more tools before demonstrating depth in what you already have.
+  One Iceberg table with proper partitioning + time travel demo + schema evolution
+  impresses more than three new tools running hello-world.
+
+- Do NOT partition Iceberg tables by HOUR — produces too many small files.
+  Use days(event_date) as the default partitioning strategy.
+
+- Do NOT use Spark for interactive queries — Spark for transforms, Trino for queries.
+
+- Do NOT forget checkpoint locations for Spark Streaming.
+  Lost checkpoints mean reprocessing from the beginning.
+
+- Do NOT use the dbt Spark adapter for Iceberg if avoidable.
+  The Trino adapter is simpler and better supported.
+
+- Do NOT commit .env to git — commit only .env.example.
+
+================================================================================
+SERVICE URLS (after stack is up)
+================================================================================
+
+Airflow:        http://localhost:8090   admin / airflow_admin_2024
+AKHQ (Kafka):   http://localhost:8084
+Trino UI:       http://localhost:8080
+Debezium REST:  http://localhost:8083
+Marquez UI:     http://localhost:3000
+Flink UI:       http://localhost:8082
+MinIO Console:  http://localhost:9001   minio / minio_secret_2024
+Grafana:        http://localhost:3001   admin / admin_secret_2024
+MLflow:         http://localhost:5000
+dbt Docs:       http://localhost:8085   (when served manually)
+
+================================================================================
+REFERENCE COMMANDS
+================================================================================
+
+# Start the full stack
+docker compose up -d
+
+# Register Debezium connector
+bash scripts/register_debezium.sh
+
+# Check Debezium connector status
+curl http://localhost:8083/connectors/mysql-orders-source/status | python3 -m json.tool
+
+# Run dbt manually
+docker exec dbt dbt run --project-dir /dbt
+docker exec dbt dbt test --project-dir /dbt
+docker exec dbt dbt docs generate --project-dir /dbt
+
+# Trino interactive shell
+docker exec -it trino trino
+> SHOW CATALOGS;
+> USE iceberg.bronze;
+> SELECT * FROM orders LIMIT 10;
+
+# Simulate a CDC event
+docker exec mysql mysql -u pipeline_user -ppipeline_secret_2024 source_db \
+  -e "INSERT INTO orders (customer_id, amount) VALUES (1, 123.45);"
+
+# Iceberg time travel (in Trino shell)
+SELECT * FROM iceberg.bronze.orders
+FOR TIMESTAMP AS OF TIMESTAMP '2024-01-15 12:00:00';
+
+SELECT * FROM iceberg."bronze"."orders$snapshots" ORDER BY committed_at DESC;
+
+================================================================================
