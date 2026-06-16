@@ -20,15 +20,15 @@ MINIO_SECRET_KEY = os.getenv("MINIO_ROOT_PASSWORD", "minio_secret_2024")
 CHECKPOINT_DIR = "/opt/spark_checkpoints/iceberg_bronze_orders"
 
 CDC_SCHEMA = StructType([
-    StructField("order_id",    IntegerType(), True),
+    StructField("order_id", IntegerType(), True),
     StructField("customer_id", IntegerType(), True),
-    StructField("amount",      StringType(),  True),  # decimal.handling.mode=string
-    StructField("order_date",  StringType(),  True),  # ZonedTimestamp as ISO-8601 string
-    StructField("__deleted",   StringType(),  True),
-    StructField("__op",        StringType(),  True),  # c/u/d/r
-    StructField("__ts_ms",     LongType(),    True),
-    StructField("__db",        StringType(),  True),
-    StructField("__table",     StringType(),  True),
+    StructField("amount", StringType(), True),  # decimal.handling.mode=string
+    StructField("order_date", StringType(), True),  # ZonedTimestamp as ISO-8601 string
+    StructField("__deleted", StringType(), True),
+    StructField("__op", StringType(), True),  # c/u/d/r
+    StructField("__ts_ms", LongType(), True),
+    StructField("__db", StringType(), True),
+    StructField("__table", StringType(), True),
 ])
 
 BRONZE_TABLE = "lakehouse.bronze.orders"

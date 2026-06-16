@@ -141,10 +141,10 @@ with DAG(
     spark_transform_task = BashOperator(
         task_id="spark_transform",
         bash_command=(
-        "spark-submit "
-        "--packages org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262 "
-        "--master local[2] "
-        "/opt/spark_jobs/spark_batch_job.py"
+            "spark-submit "
+            "--packages org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262 "
+            "--master local[2] "
+            "/opt/spark_jobs/spark_batch_job.py"
         ),
         execution_timeout=timedelta(minutes=30),
     )
