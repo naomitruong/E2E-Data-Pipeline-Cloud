@@ -685,6 +685,13 @@ docker exec dbt dbt docs serve --host 0.0.0.0 --port 8085
 
 This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
 
+## Acknowledgements
+
+Inspired by and based on the original work by [hoangsonww](https://github.com/hoangsonww):
+**[hoangsonww/End-to-End-Data-Pipeline](https://github.com/hoangsonww/End-to-End-Data-Pipeline)**
+
+This repository extends the original with the Lakehouse V2 upgrade — Medallion Architecture (Bronze/Silver/Gold), Debezium CDC, Apache Iceberg, Trino, dbt, Apache Flink, and OpenLineage/Marquez.
+
 ---
 
 For questions or feedback, reach out on [GitHub](https://github.com/naomitruong).
