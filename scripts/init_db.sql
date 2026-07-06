@@ -31,7 +31,7 @@ INSERT INTO customers (customer_id, customer_name) VALUES
 -- For MySQL, the table will be created in the "dbt" schema.
 
 
---Debezium CDC user
+-- Debezium CDC user
 
 CREATE USER IF NOT EXISTS 'debezium'@'%' IDENTIFIED BY 'debezium_secret';
 GRANT SELECT , RELOAD, SHOW DATABASES, REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO 'debezium'@'%';

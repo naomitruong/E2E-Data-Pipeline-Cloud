@@ -4,10 +4,12 @@ USER root
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     gcc libpq-dev curl default-libmysqlclient-dev pkg-config \
-    openjdk-17-jre-headless && \
+    openjdk-17-jre-headless docker.io && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* && \
-    ln -sfn "$(dirname "$(dirname "$(readlink -f /usr/bin/java)")")" /opt/java-home
+    ln -sfn "$(dirname "$(dirname "$(readlink -f /usr/bin/java)")")" /opt/java-home && \
+    groupadd -g 984 docker-host 2>/dev/null || groupmod -g 984 docker && \
+    usermod -aG docker-host airflow
 
 # PySpark / spark-submit requires a JDK/JRE on PATH and JAVA_HOME
 ENV JAVA_HOME=/opt/java-home

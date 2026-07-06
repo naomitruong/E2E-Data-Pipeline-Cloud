@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Production-grade Data Lakehouse V2 with Medallion Architecture (Bronze/Silver/Gold): Debezium CDC, Apache Iceberg, Trino, dbt, Flink, OpenLineage — all in 28 Docker services."
+      content="Production-grade Data Lakehouse V2 with Medallion Architecture (Bronze/Silver/Gold): Debezium CDC, Apache Iceberg, Trino, dbt, Flink, OpenLineage — all in 30 Docker services."
     />
     <meta
       name="keywords"
@@ -15,7 +15,7 @@
     <meta property="og:title" content="Data Lakehouse V2 — End-to-End Data Engineering Platform" />
     <meta
       property="og:description"
-      content="Medallion Architecture (Bronze/Silver/Gold) with CDC ingestion, open table format, SQL-as-code transformations, and full data lineage — 28 Docker services, one command."
+      content="Medallion Architecture (Bronze/Silver/Gold) with CDC ingestion, open table format, SQL-as-code transformations, and full data lineage — 30 Docker services, one command."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://github.com/naomitruong/E2E-Data-Pipeline-Cloud" />
@@ -82,7 +82,7 @@
         <p class="hero-subtitle">
           Production-grade Data Lakehouse with CDC ingestion via Debezium, Apache Iceberg as the open table format,
           dbt SQL-as-code transformations across Bronze → Silver → Gold layers, Trino for federated queries,
-          and OpenLineage/Marquez for end-to-end data lineage — all in 28 Docker services.
+          and OpenLineage/Marquez for end-to-end data lineage — all in 30 Docker services.
         </p>
 
         <div class="hero-badges">
@@ -96,13 +96,13 @@
             <span class="badge">📦 dbt SQL-as-Code</span>
             <span class="badge">🌊 Apache Flink</span>
             <span class="badge">🗺️ OpenLineage + Marquez</span>
-            <span class="badge">🐳 28 Docker Services</span>
+            <span class="badge">🐳 30 Docker Services</span>
             <span class="badge">⚡ Real-Time CDC Streaming</span>
             <span class="badge">📊 MLflow + Spark</span>
             <span class="badge">🌐 Multi-Cloud Deploy</span>
             <span class="badge">🚀 Helm + Terraform</span>
             <span class="badge">🔧 .NET 8 API</span>
-            <span class="badge">🌀 4 Airflow DAGs</span>
+            <span class="badge">🌀 6 Airflow DAGs</span>
             <span class="badge">📈 Grafana Dashboards</span>
             <span class="badge">☸️ Kubernetes Ready</span>
             <span class="badge">🔄 GitOps with Argo CD</span>
@@ -117,13 +117,13 @@
             <span class="badge">📦 dbt SQL-as-Code</span>
             <span class="badge">🌊 Apache Flink</span>
             <span class="badge">🗺️ OpenLineage + Marquez</span>
-            <span class="badge">🐳 28 Docker Services</span>
+            <span class="badge">🐳 30 Docker Services</span>
             <span class="badge">⚡ Real-Time CDC Streaming</span>
             <span class="badge">📊 MLflow + Spark</span>
             <span class="badge">🌐 Multi-Cloud Deploy</span>
             <span class="badge">🚀 Helm + Terraform</span>
             <span class="badge">🔧 .NET 8 API</span>
-            <span class="badge">🌀 4 Airflow DAGs</span>
+            <span class="badge">🌀 6 Airflow DAGs</span>
             <span class="badge">📈 Grafana Dashboards</span>
             <span class="badge">☸️ Kubernetes Ready</span>
             <span class="badge">🔄 GitOps with Argo CD</span>
@@ -142,7 +142,7 @@
     <section class="stats">
       <div class="stats-container">
         <div class="stat-item">
-          <div class="stat-number" data-count="28" data-suffix="">0</div>
+          <div class="stat-number" data-count="30" data-suffix="">0</div>
           <div class="stat-label">Docker Services</div>
         </div>
         <div class="stat-item">
@@ -312,7 +312,6 @@
             <p class="medallion-desc">Denormalized, analytics-ready tables built from Silver JOINs. Directly consumed by .NET API, MLflow, and BI dashboards via Trino.</p>
             <ul class="medallion-tables">
               <li><code>lakehouse.gold.fact_orders</code></li>
-              <li><code>lakehouse.gold.dim_customers</code></li>
               <li><code>lakehouse.gold.agg_daily_revenue</code></li>
             </ul>
             <div class="medallion-rule">
@@ -443,7 +442,7 @@ sequenceDiagram
       </div>
 
       <div class="architecture-section" style="margin-top: 3rem">
-        <h3 style="margin-bottom: 2rem; font-size: 1.75rem">Docker Compose Stack (28 Services)</h3>
+        <h3 style="margin-bottom: 2rem; font-size: 1.75rem">Docker Compose Stack (30 Services)</h3>
         <div class="diagram-container">
           <div class="mermaid">
 graph TB
@@ -534,7 +533,7 @@ graph TB
           <div class="tech-category">
             <h3 class="tech-category-title">🔄 Orchestration & Lineage</h3>
             <ul class="tech-list">
-              <li class="tech-item">🌀 Apache Airflow 2.7.3 — dbt DAG orchestration (4 DAGs)</li>
+              <li class="tech-item">🌀 Apache Airflow 2.7.3 — dbt DAG orchestration (6 DAGs)</li>
               <li class="tech-item">🗺️ OpenLineage — Lineage event emission standard</li>
               <li class="tech-item">📍 Marquez 0.46.0 — Lineage graph UI and API</li>
             </ul>
@@ -573,7 +572,7 @@ graph TB
           <div class="tech-category">
             <h3 class="tech-category-title">🚀 DevOps & Deployment</h3>
             <ul class="tech-list">
-              <li class="tech-item">🐳 Docker Compose — Local development (28 services)</li>
+              <li class="tech-item">🐳 Docker Compose — Local development (30 services)</li>
               <li class="tech-item">☸️ Kubernetes + Helm — Production deployment</li>
               <li class="tech-item">🏗️ Terraform — AWS Infrastructure (VPC, EKS, RDS, S3)</li>
               <li class="tech-item">🚀 Argo CD — GitOps continuous delivery</li>
@@ -678,7 +677,7 @@ graph TB
           <div class="feature-icon">📦</div>
           <h3 class="feature-title">Containerized & Cloud-Ready</h3>
           <p class="feature-description">
-            All 28 services in a single <code>docker compose up -d</code>. Deploy to AWS/GCP/Azure or on-prem
+            All 30 services in a single <code>docker compose up -d</code>. Deploy to AWS/GCP/Azure or on-prem
             Kubernetes with provider-specific Helm values. Full IaC with Terraform for AWS infrastructure.
           </p>
         </div>
@@ -819,7 +818,7 @@ graph LR
                   <button class="copy-button" onclick="copyCode(this)">📋 Copy</button>
                 </div>
                 <pre><code>git clone https://github.com/naomitruong/E2E-Data-Pipeline-Cloud.git
-cd End-to-End-Data-Pipeline
+cd E2E-Data-Pipeline-Cloud
 cp .env.example .env</code></pre>
               </div>
             </div>
@@ -828,7 +827,7 @@ cp .env.example .env</code></pre>
           <div class="step">
             <div class="step-number">2</div>
             <div class="step-content">
-              <h3>Start All 28 Services</h3>
+              <h3>Start All 30 Services</h3>
               <p>Build images and launch the complete Lakehouse V2 stack</p>
               <div class="code-block">
                 <div class="code-header">
@@ -1016,7 +1015,7 @@ docker exec -it trino trino
           <p style="color: var(--text-secondary); line-height: 1.6; margin-top: 1rem">
             A production-grade Data Lakehouse following the Medallion Architecture (Bronze/Silver/Gold) with
             CDC ingestion, open table format, SQL-as-code transformations, federated queries, and complete
-            data lineage — 28 Docker services, one command.
+            data lineage — 30 Docker services, one command.
           </p>
           <div class="social-links">
             <a href="https://github.com/naomitruong/E2E-Data-Pipeline-Cloud" class="social-link" title="GitHub">

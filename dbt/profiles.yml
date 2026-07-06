@@ -1,0 +1,14 @@
+lakehouse:
+  target: dev
+  outputs:
+    dev:
+      type: trino
+      method: none
+      user: admin
+      password: 
+      host: trino
+      port: 8080
+      database: iceberg
+      schema: bronze
+      threads: 4
+      prepared_statements_enabled: true

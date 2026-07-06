@@ -97,6 +97,9 @@ services:
             pipeline-kafka:
               properties:
                 bootstrap.servers: "kafka:29092"
+              connect:
+                - name: "debezium"
+                  url: "http://debezium:8083"
     deploy:
       resources:
         limits:
@@ -110,8 +113,12 @@ services:
   
 
   debezium:
-    image: debezium/connect:2.5
+    build:
+      context: ./debezium
+      dockerfile: Dockerfile
+    image: debezium-custom:3.4.3
     container_name: debezium
+    restart: unless-stopped
     depends_on:
       kafka: { condition: service_healthy }
       mysql: { condition: service_healthy }
@@ -123,8 +130,78 @@ services:
       CONFIG_STORAGE_TOPIC: debezium_configs
       OFFSET_STORAGE_TOPIC: debezium_offsets
       STATUS_STORAGE_TOPIC: debezium_status
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8083/connectors || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 45s
+    labels:
+      com.pipeline.component: "debezium"
+      com.pipeline.tier: "data"
     networks:
       - pipeline-network
+
+  debezium-init:
+    image: curlimages/curl:latest
+    container_name: debezium-init
+    depends_on:
+      debezium:
+        condition: service_healthy
+    volumes:
+      - ./debezium/connectors:/connectors:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        for f in /connectors/*.json; do
+          name=$$(grep -o '"name"[[:space:]]*:[[:space:]]*"[^"]*"' "$$f" | head -1 | sed 's/"name"[[:space:]]*:[[:space:]]*"//;s/"//')
+          echo "Registering connector: $$name"
+          curl -s -X DELETE "http://debezium:8083/connectors/$$name" > /dev/null 2>&1
+          response=$$(curl -s -o /tmp/resp.txt -w "%{http_code}" -X POST http://debezium:8083/connectors \
+            -H 'Content-Type: application/json' \
+            -d @"$$f")
+          if [ "$$response" = "201" ]; then
+            echo "OK: $$name"
+          else
+            echo "FAILED ($$response): $$name"; cat /tmp/resp.txt
+          fi
+        done
+    restart: "no"
+    labels:
+      com.pipeline.component: "debezium-init"
+      com.pipeline.tier: "data"
+    networks:
+      - pipeline-network
+
+  apicurio:
+    image: apicurio/apicurio-registry-mem:2.6.13.Final
+    container_name: apicurio
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      - "8085:8080"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/apis/registry/v2/system/info || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    labels:
+      com.pipeline.component: "apicurio"
+      com.pipeline.tier: "data"
+    networks:
+      - pipeline-network
+
   # ============================================================
   # DATABASES
   # ============================================================
@@ -365,6 +442,20 @@ services:
     networks:
       - pipeline-network
 
+  dbt:
+    build: ./dbt
+    container_name: dbt
+    entrypoint: ["tail", "-f", "/dev/null"]
+    ports:
+      - "8087:8087"   # dbt docs serve (Demo 6)
+    volumes:
+      - ./dbt:/dbt
+      - ./dbt/profiles.yml:/root/.dbt/profiles.yml
+    depends_on:
+      - trino
+    networks:
+      - pipeline-network
+
   # ============================================================
   # APACHE AIRFLOW
   # ============================================================
@@ -423,13 +514,14 @@ services:
       AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "True"
     command: airflow webserver
     ports:
-      - "8080:8080"
+      - "8090:8080"
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - airflow_logs:/opt/airflow/logs
       - ./airflow/plugins:/opt/airflow/plugins:ro
       - ./great_expectations:/opt/airflow/great_expectations:ro
       - ./spark:/opt/spark_jobs:ro
+      - /var/run/docker.sock:/var/run/docker.sock
     deploy:
       resources:
         limits:
@@ -473,6 +565,7 @@ services:
       - ./airflow/plugins:/opt/airflow/plugins:ro
       - ./great_expectations:/opt/airflow/great_expectations:ro
       - ./spark:/opt/spark_jobs:ro
+      - /var/run/docker.sock:/var/run/docker.sock
     deploy:
       resources:
         limits:
@@ -514,6 +607,7 @@ services:
       - ./spark:/opt/spark_jobs
       - ./great_expectations:/opt/spark_jobs/great_expectations:ro
       - spark_checkpoints:/opt/spark_checkpoints
+      - spark_ivy_cache:/root/.ivy2
     deploy:
       resources:
         limits:
@@ -554,6 +648,7 @@ services:
       - ./spark:/opt/spark_jobs
       - ./great_expectations:/opt/spark_jobs/great_expectations:ro
       - spark_checkpoints:/opt/spark_checkpoints
+      - spark_ivy_cache:/root/.ivy2
     deploy:
       resources:
         limits:
@@ -846,6 +941,55 @@ services:
     networks:
       - pipeline-network
 
+  # ============================================================
+  # OPENLINEAGE / MARQUEZ (data lineage — Phase 2, STEP 7)
+  # ============================================================
+  marquez-db:
+    image: postgres:14
+    container_name: marquez-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: marquez
+      POSTGRES_USER: marquez
+      POSTGRES_PASSWORD: marquez
+    volumes:
+      - marquez_db_data:/var/lib/postgresql/data
+    networks:
+      - pipeline-network
+
+  marquez:
+    image: marquezproject/marquez:0.46.0
+    container_name: marquez
+    restart: unless-stopped
+    depends_on:
+      - marquez-db
+    environment:
+      # marquez.dev.yml hardcodes db host `postgres`; use our own config
+      # that points at marquez-db. Ports still read these env vars.
+      - MARQUEZ_CONFIG=marquez.yml
+      - MARQUEZ_PORT=5000
+      - MARQUEZ_ADMIN_PORT=5002        # 5001 is taken by mlflow
+    volumes:
+      - ./marquez/marquez.yml:/usr/src/app/marquez.yml
+    ports:
+      - "5002:5002"                    # admin / health-check (optional)
+    networks:
+      - pipeline-network
+
+  marquez-web:
+    image: marquezproject/marquez-web:0.46.0
+    container_name: marquez-web
+    restart: unless-stopped
+    depends_on:
+      - marquez
+    environment:
+      - MARQUEZ_HOST=marquez
+      - MARQUEZ_PORT=5000
+    ports:
+      - "3001:3000"                    # 3000 is taken by grafana
+    networks:
+      - pipeline-network
+
 # ============================================================
 # NETWORKS
 # ============================================================
@@ -868,4 +1012,6 @@ volumes:
   airflow_logs:
   elasticsearch_data:
   spark_checkpoints:
+  spark_ivy_cache:
   influxdb_data:
+  marquez_db_data:

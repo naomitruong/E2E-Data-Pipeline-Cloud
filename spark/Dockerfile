@@ -36,7 +36,9 @@ RUN curl -fSL https://repo1.maven.org/maven2/org/apache/spark/spark-sql-kafka-0-
     curl -fSL https://repo1.maven.org/maven2/org/apache/commons/commons-pool2/2.11.1/commons-pool2-2.11.1.jar \
     -o ${SPARK_JARS_DIR}/commons-pool2-2.11.1.jar && \
     curl -fSL https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-runtime-3.5_2.12/1.5.2/iceberg-spark-runtime-3.5_2.12-1.5.2.jar \
-    -o ${SPARK_JARS_DIR}/iceberg-spark-runtime-3.5_2.12-1.5.2.jar
+    -o ${SPARK_JARS_DIR}/iceberg-spark-runtime-3.5_2.12-1.5.2.jar && \
+    curl -fSL https://repo1.maven.org/maven2/io/openlineage/openlineage-spark_2.12/1.50.0/openlineage-spark_2.12-1.50.0.jar \
+    -o ${SPARK_JARS_DIR}/openlineage-spark_2.12-1.50.0.jar
 
 
 WORKDIR /opt/spark_jobs

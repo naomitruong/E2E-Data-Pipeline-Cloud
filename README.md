@@ -33,7 +33,7 @@
 [![Helm](https://img.shields.io/badge/Helm-0F1689?logo=helm&logoColor=white)](https://helm.sh/)
 [![Argo CD](https://img.shields.io/badge/Argo_CD-EF7B4D?logo=argo&logoColor=white)](https://argoproj.github.io/cd/)
 
-A **production-grade Data Lakehouse** following the **Medallion Architecture (Bronze / Silver / Gold)** with CDC ingestion via Debezium, Apache Iceberg as the open table format on MinIO, dbt for SQL-as-code transformations, Trino for federated MPP queries, OpenLineage/Marquez for data lineage, and Apache Flink for stateful stream processing — all orchestrated through **28 Docker services** managed by a single `docker compose` stack.
+A **production-grade Data Lakehouse** following the **Medallion Architecture (Bronze / Silver / Gold)** with CDC ingestion via Debezium, Apache Iceberg as the open table format on MinIO, dbt for SQL-as-code transformations, Trino for federated MPP queries, OpenLineage/Marquez for data lineage, and Apache Flink for stateful stream processing — all orchestrated through **30 Docker services** managed by a single `docker compose` stack.
 
 ## Table of Contents
 
@@ -144,7 +144,7 @@ MySQL binlog → Debezium (binlog capture) → Kafka topics (cdc.source_db.order
 Bronze (Iceberg) → dbt incremental models (merge strategy, dedup by order_id)
   → Silver Layer — latest state, deletes removed, schema tested
   → dbt table models (business logic JOINs)
-  → Gold Layer — fact_orders, dim_customers, agg_daily_revenue
+  → Gold Layer — fact_orders, agg_daily_revenue
 ```
 
 ### Federation Query (Trino)
@@ -173,7 +173,6 @@ Kafka (sensor_readings) → Flink (WatermarkStrategy, TumblingEventTimeWindows 1
 | **Silver** | `lakehouse.silver.customers_silver` | Iceberg — incremental merge | Latest customer state |
 | **Gold** | `lakehouse.gold.fact_orders` | Iceberg — table | JOIN orders + customers + date spine |
 | **Gold** | `lakehouse.gold.agg_daily_revenue` | Iceberg — table | Daily totals, avg order value |
-| **Gold** | `lakehouse.gold.dim_customers` | Iceberg — table | Customer dimension |
 
 ## Technology Stack
 
@@ -211,13 +210,13 @@ Kafka (sensor_readings) → Flink (WatermarkStrategy, TumblingEventTimeWindows 1
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/naomitruong/End-to-End-Data-Pipeline.git
-cd End-to-End-Data-Pipeline
+git clone https://github.com/naomitruong/E2E-Data-Pipeline-Cloud.git
+cd E2E-Data-Pipeline-Cloud
 
 # 2. Create environment file
 cp .env.example .env
 
-# 3. Build and start all 28 services
+# 3. Build and start all 30 services
 make build
 make up
 
@@ -246,7 +245,7 @@ docker exec -it trino trino
 
 | Command | Description |
 |---------|-------------|
-| `make up` | Start all 28 services |
+| `make up` | Start all 30 services |
 | `make up-lite` | Start core services only (~8GB RAM) |
 | `make down` | Stop all services |
 | `make build` | Build all Docker images |
@@ -290,7 +289,7 @@ graph LR
         K8S[Helm Chart<br/>make deploy-k8s]
     end
 
-    DC --> |28 services| Pipeline
+    DC --> |30 services| Pipeline
     DL --> |Phase 1 only| Pipeline
     OP --> |Helm| Pipeline
     AWS --> |Terraform + Helm| Pipeline
@@ -381,6 +380,8 @@ graph LR
 |-----|----------|-------------|
 | `batch_ingestion_dag` | Daily | Extract from MySQL, validate data quality, upload raw to MinIO, Spark transform, load to PostgreSQL |
 | `streaming_monitoring_dag` | Every 15 min | Monitor Kafka broker health, check CDC consumer lag, alert on anomalies |
+| `streaming_watchdog_dag` | Every 5 min | Check Spark Structured Streaming jobs (CDC → Iceberg Bronze) are alive; re-submit via `docker exec` if dead |
+| `kafka_to_bronze_batch_dag` | Every 10 min | Scheduled Spark batch runs: read all available Kafka CDC messages once, append to Iceberg Bronze, then exit |
 | `dbt_orchestration_dag` | Hourly | `dbt_debug → dbt_run_bronze → dbt_run_silver → dbt_test_silver → dbt_run_gold → dbt_test_gold → dbt_generate_docs` |
 | `warehouse_transform_dag` | *(deprecated)* | Legacy Snowflake ETL — kept for reference, superseded by dbt DAG |
 
@@ -506,26 +507,38 @@ The GitHub Actions workflow (`.github/workflows/cicd-pipeline.yml`) runs on ever
 │   ├── requirements.txt
 │   └── dags/
 │       ├── batch_ingestion_dag.py        # Daily batch ETL
-│       ├── streaming_monitoring_dag.py   # Kafka health monitoring
-│       ├── warehouse_transform_dag.py    # [DEPRECATED] Legacy Snowflake ETL
-│       └── dbt_orchestration_dag.py      # [NEW] Hourly: dbt Bronze→Silver→Gold
+│       ├── streaming_monitoring_dag.py   # Kafka health monitoring (every 15 min)
+│       ├── streaming_watchdog_dag.py     # Re-submit Spark streaming jobs if dead (every 5 min)
+│       ├── kafka_to_bronze_batch_dag.py  # Scheduled Kafka CDC → Iceberg Bronze batch (every 10 min)
+│       ├── dbt_orchestration_dag.py      # Hourly: dbt Bronze→Silver→Gold
+│       └── warehouse_transform_dag.py    # [DEPRECATED] Legacy Snowflake ETL
 ├── spark/
 │   ├── Dockerfile
 │   ├── spark_batch_job.py                # Batch ETL (MinIO → transform → PostgreSQL)
-│   ├── spark_streaming_job.py            # [REWRITTEN] CDC Kafka → Iceberg Bronze
-│   └── spark_iceberg_job.py              # [NEW] Batch Bronze writer
+│   ├── spark_streaming_job.py            # CDC Kafka → Iceberg Bronze (orders)
+│   ├── spark_streaming_customers_job.py  # CDC Kafka → Iceberg Bronze (customers)
+│   ├── spark_batch_customers.py          # One-shot batch: Kafka customers → Iceberg Bronze
+│   └── great_expectations/               # Spark-side data quality suites
 ├── kafka/
 │   ├── Dockerfile
 │   └── producer.py                       # Sensor data generator
 ├── debezium/
+│   ├── Dockerfile
 │   └── connectors/
-│       └── mysql-source.json             # Debezium MySQL CDC connector config
+│       ├── mysql-source.json                                     # MySQL CDC connector config
+│       ├── mysql_ecomv2_omni_test_signal_condition_snapshot.json # MySQL incremental snapshot (signal table)
+│       ├── postgres_pos_retail_product2_signnal.json             # PostgreSQL CDC connector config
+│       └── mongodb_ecopay_signal.json                            # MongoDB CDC connector config
 ├── dbt/
+│   ├── Dockerfile
 │   ├── dbt_project.yml
 │   ├── profiles.yml                      # Trino adapter config
 │   ├── packages.yml
+│   ├── macros/
+│   │   └── generate_schema_name.sql
 │   ├── models/
 │   │   ├── bronze/
+│   │   │   ├── sources.yml               # Iceberg Bronze sources
 │   │   │   ├── orders_raw.sql            # View on Iceberg Bronze table
 │   │   │   └── customers_raw.sql
 │   │   ├── silver/
@@ -534,19 +547,22 @@ The GitHub Actions workflow (`.github/workflows/cicd-pipeline.yml`) runs on ever
 │   │   │   └── schema.yml               # dbt tests (unique, not_null, relationships)
 │   │   └── gold/
 │   │       ├── fact_orders.sql
-│   │       ├── dim_customers.sql
 │   │       └── agg_daily_revenue.sql
 │   └── tests/
 │       └── assert_no_negative_amounts.sql
 ├── trino/
 │   ├── config.properties
+│   ├── jvm.config
+│   ├── aws/                              # AWS deployment config
 │   └── catalog/
 │       ├── iceberg.properties            # Iceberg REST catalog connector
 │       └── postgresql.properties         # Federation with PostgreSQL
-├── flink/                                # Phase 3
-│   └── flink_streaming_job.py            # Stateful windowed aggregations
-├── openlineage/                          # Phase 2
-│   └── openlineage.yml
+├── marquez/
+│   └── marquez.yml                       # OpenLineage/Marquez config (Phase 2)
+├── snowflake/                            # Legacy Snowflake connector + warehouse DDL
+├── governance/
+│   └── atlas_stub.py
+├── great_expectations/                   # Data quality expectation suites
 ├── storage/
 │   ├── aws_s3_influxdb.py
 │   ├── hadoop_batch_processing.py
@@ -555,8 +571,10 @@ The GitHub Actions workflow (`.github/workflows/cicd-pipeline.yml`) runs on ever
 ├── monitoring/
 │   ├── monitoring.py
 │   ├── prometheus.yml
+│   ├── prometheus_grafana_setup.md
 │   └── grafana-deployment-dashboards.json
 ├── ml/
+│   ├── Dockerfile
 │   ├── mlflow_tracking.py
 │   └── feature_store_stub.py
 ├── bi_dashboards/
@@ -576,6 +594,7 @@ The GitHub Actions workflow (`.github/workflows/cicd-pipeline.yml`) runs on ever
 ├── scripts/
 │   ├── init_db.sql                       # MySQL schema + Debezium user + binlog config
 │   ├── init_warehouse.sql                # PostgreSQL warehouse DDL
+│   ├── init_mlflow_db.sql                # MLflow backend DB init
 │   ├── register_debezium.sh              # POST CDC connector to Debezium REST
 │   ├── deploy.sh
 │   ├── deploy-blue-green.sh
@@ -589,17 +608,20 @@ The GitHub Actions workflow (`.github/workflows/cicd-pipeline.yml`) runs on ever
 │   ├── values-azure.yaml
 │   ├── values-onprem.yaml
 │   └── templates/
-├── kubernetes/                           # Raw K8s manifests
+├── kubernetes/                           # Raw K8s manifests + Argo Rollouts
 ├── terraform/                            # AWS IaC (VPC, EKS, RDS, S3)
 ├── tests/
 │   ├── test_pipeline_config.py
 │   ├── test_kafka_producer.py
 │   ├── test_data_validation.py
 │   ├── test_warehouse_sql.py
+│   ├── test_snowflake.py
 │   └── test_docker_infrastructure.py
+├── assets/                               # Architecture diagram images
 ├── packages/                             # Frontend assets (styles.css, script.js)
 ├── .github/workflows/cicd-pipeline.yml
-├── docker-compose.yaml                   # 28 services
+├── docker-compose.yaml                   # 30 services
+├── docker-compose.lite.yaml              # Core services only (~8GB RAM)
 ├── docker-compose.ci.yaml
 ├── .env.example
 ├── Makefile
